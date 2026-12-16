@@ -1,0 +1,23 @@
+@import "tailwindcss";
+:root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #edf3f4; background: #0c1015; }
+body { display:grid; grid-template-columns: 230px minmax(0,1fr); min-height:100vh; }
+aside { background:#10151a; padding:32px 16px; border-right:1px solid #273039; }
+.brand { display:flex; gap:12px; align-items:center; padding:0 12px 30px; font-size:17px; font-weight:650; line-height:1.15; }
+.brand svg,.hero>svg { color:#72dfbb; }
+nav { display:grid; gap:4px; }
+nav a { display:flex; align-items:center; gap:12px; padding:10px 12px; font-size:14px; color:#aebbc4; border-radius:6px; }
+nav a:hover { background:#1c252c; }
+nav a[aria-current] { background:#19352f; color:#91f2cd; }
+main { padding:clamp(20px,4vw,64px); width:100%; max-width:1440px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:26px; }
+h1 { font-size:clamp(28px,4vw,44px); font-weight:600; letter-spacing:-.05em; }
+h2 { font-size:28px; margin-top:24px; letter-spacing:-.035em; }
+p { color:#adbac5; line-height:1.6; max-width:54ch; }
+.hero { padding:clamp(24px,4vw,56px); background:radial-gradient(ellipse at top right,#193c36,transparent 65%),#141c22; }
+main a { display:inline-flex; align-items:center; gap:8px; color:#9de9cc; font-weight:550; }
+.hero a { margin-top:24px; }
+.health { font-size:13px; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.health i { width:8px; height:8px; background:#aebbc4; border-radius:50%; }
+.health[data-state="Connected"] i { background:#72dfbb; }
+.health[data-state="Unavailable"] i { background:#ffa87d; }
+@media(max-width:760px) { body { display:block; } aside { padding:16px; border-bottom:1px solid #273039; } .brand { padding:0 0 14px; } nav { display:flex; overflow-x:auto; } nav a { white-space:nowrap; } }

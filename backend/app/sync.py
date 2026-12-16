@@ -8,7 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.database import engine
-from app.models import Event, Market, MarketSnapshot, Outcome, RuleVersion
+from app.models import Event, Market, MarketSnapshot, Outcome, RuleVersion, ScanCheckpoint
 from app.polymarket import active_events
 
 
@@ -50,13 +50,20 @@ def main():
 
 
 def sync_page(offset, limit):
-    with httpx.Client() as client:
-        events = active_events(client, offset=offset, limit=limit)
     with Session(engine()) as session, session.begin():
         session.execute(text("SELECT pg_advisory_xact_lock(7631203)"))
+        scheduled = offset is None
+        if scheduled:
+            checkpoint = session.get(ScanCheckpoint, "active_events")
+            offset = checkpoint.next_offset if checkpoint else 0
+        with httpx.Client() as client:
+            events = active_events(client, offset=offset, limit=limit)
         now = datetime.now(timezone.utc)
         for event in events:
             store_event(session, event, now)
+        if scheduled:
+            next_offset = offset + len(events) if len(events) == limit else 0
+            session.merge(ScanCheckpoint(name="active_events", next_offset=next_offset, updated_at=now))
     print(f"Imported {len(events)} events at offset {offset}")
     return len(events)
 

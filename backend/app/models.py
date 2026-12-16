@@ -237,3 +237,11 @@ class Alert(Base):
     status = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False)
     sent_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class ScanCheckpoint(Base):
+    __tablename__ = "scan_checkpoints"
+
+    name = Column(Text, primary_key=True)
+    next_offset = Column(Integer, nullable=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False)

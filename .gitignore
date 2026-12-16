@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+.DS_Store

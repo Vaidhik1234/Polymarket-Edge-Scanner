@@ -7,11 +7,12 @@ A research and monitoring platform for comparing Polymarket prices with resoluti
 With Docker Desktop or Docker Engine and Compose running, use:
 
 ```sh
-cp .env.example .env
+cp -n .env.example .env
+# Set POSTGRES_PASSWORD in .env to a unique local password before starting.
 docker compose up --build -d
 ```
 
-Open [the dashboard](http://localhost:3000). The Overview checks the API every 15 seconds. The backend also exposes [its health endpoint](http://localhost:8000/health). Set `WEB_PORT`, `API_PORT`, or `LOG_LEVEL` in `.env` to override the defaults. Run `docker compose down` to stop both services.
+Open [the dashboard](http://localhost:3000). The Overview checks the API every 15 seconds. The backend also exposes [its health endpoint](http://localhost:8000/health). Set `WEB_PORT`, `API_PORT`, or `LOG_LEVEL` in `.env` to override the defaults. Run `docker compose down` to stop the services.
 
 ## Development
 
@@ -34,3 +35,17 @@ npm run dev
 The Next.js server connects to `http://127.0.0.1:8000` by default. Set `API_BASE_URL` in the frontend process environment for a different API address. Run `npm run lint`, `npm run typecheck`, and `npm run build` to verify the frontend.
 
 The foundation includes navigation and service health. Market ingestion begins in Phase 3. See [project status](PROJECT_STATUS.md) for milestones.
+
+## Database
+
+Compose runs PostgreSQL 16 on its internal network and stores data in the scanner_data volume. API startup applies Alembic revisions before serving requests. Check the deployment with `docker compose exec api alembic current` and `docker compose exec api alembic check`. For an external development database set `DATABASE_URL` to a SQLAlchemy `postgresql+psycopg://` URL, or configure the standard libpq PG environment variables.
+
+To exercise migrations against an empty disposable database, set DATABASE_URL to that database and run the following from backend. The downgrade removes application tables from the selected database.
+
+```sh
+.venv/bin/alembic upgrade head
+.venv/bin/alembic check
+.venv/bin/alembic downgrade base
+.venv/bin/alembic upgrade head
+RUN_SCHEMA_TESTS=1 .venv/bin/python -m pytest -q
+```

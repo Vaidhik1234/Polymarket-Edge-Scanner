@@ -44,3 +44,23 @@ class SchemaTests(unittest.TestCase):
                                          effective_at=self.now, content_hash=str(version)))
         versions = self.session.scalars(select(RuleVersion.original_text).order_by(RuleVersion.version))
         self.assertEqual(list(versions), ["1", "2"])
+
+    def test_repeated_event_import_preserves_rules_and_snapshots(self):
+        from app.polymarket import EventRecord
+        from app.sync import store_event
+
+        event = EventRecord.model_validate({
+            "id": "e2", "slug": "second", "title": "Second", "createdAt": self.now,
+            "markets": [{"id": "m2", "conditionId": "c2", "question": "Sample?",
+                         "active": True, "closed": False, "description": "First rules",
+                         "outcomes": '["Yes","No"]', "clobTokenIds": '["111","222"]',
+                         "volume": "124.50"}]})
+        store_event(self.session, event, self.now)
+        store_event(self.session, event, self.now)
+        event.markets[0].description = "Updated rules"
+        store_event(self.session, event, self.now)
+        rules = self.session.scalars(select(RuleVersion.original_text).where(RuleVersion.market_id == "m2")
+                                     .order_by(RuleVersion.version))
+        self.assertEqual(list(rules), ["First rules", "Updated rules"])
+        snapshots = self.session.scalars(select(MarketSnapshot).where(MarketSnapshot.market_id == "m2"))
+        self.assertEqual(len(list(snapshots)), 1)

@@ -15,3 +15,7 @@ The initial revision 69267bb385d0 implements all 19 application tables in the su
 On a disposable PostgreSQL database, upgrade to head, downgrade to base, and upgrade to head succeeded. Alembic detected no schema drift. All six backend tests passed, including decimal precision, duplicate rejection, foreign-key enforcement, and historical rule retention.
 
 The deployed API reached revision 69267bb385d0 with no drift. The ten dashboard routes and both health endpoints passed. Docker's PyPI connection timed out, so the local API image was built using the same requirements with host-downloaded Linux wheels.
+
+## Phase 3 in progress
+
+The Gamma event, CLOB order-book, and Data API v2 history clients passed a live read-only check for event 16183 and market 3886788, returning a two-sided quote and 1,892 historical observations. Three connector tests passed. APScheduler imports one bounded event page per interval. The first scheduled page populated 50 markets from 10 events. The search, filters, detail API, browser-local watchlists, and outcome quote/history view are implemented. Ten backend tests passed against disposable PostgreSQL. Type checking, lint, and the production frontend build passed. Market coverage depends on the pages scanned; restarting the worker resets its page offset. Quote history and order books are fetched on demand.

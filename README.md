@@ -49,3 +49,9 @@ To exercise migrations against an empty disposable database, set DATABASE_URL to
 .venv/bin/alembic upgrade head
 RUN_SCHEMA_TESTS=1 .venv/bin/python -m pytest -q
 ```
+
+## Scanner
+
+The scanner imports a page of active events every five minutes. Configure SCAN_INTERVAL_SECONDS and SCAN_BATCH_SIZE in .env. A manual import can run with `docker compose exec api python -m app.sync --offset 0 --limit 10`. Markets can be searched by question, filtered by status, and sorted by deadline or question. Each market detail fetches the selected outcome's order book and seven-day price history. Watchlists are stored in the current browser.
+
+Market records and order books use the official [events](https://docs.polymarket.com/api-reference/events/list-events) and [order book](https://docs.polymarket.com/api-reference/market-data/get-order-book) endpoints. Historical prices use the [Data API v2 price-history endpoint](https://docs.polymarket.com/api-reference/markets/get-a-tokens-price-history).

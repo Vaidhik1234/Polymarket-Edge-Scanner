@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { sections } from "@/lib/sections";
 import { Card } from "@/components/ui/card";
 export const dynamicParams = false;
-export function generateStaticParams() { return sections.map(([section]) => ({ section })); }
+export function generateStaticParams() { return sections.filter(([slug]) => slug !== "markets" && slug !== "watchlists").map(([section]) => ({ section })); }
 export default async function Page({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
   const match = sections.find(([slug]) => slug === section);

@@ -35,6 +35,7 @@ def detail(market_id: str, session: Session = Depends(get_session)):
     rules = session.scalar(select(RuleVersion).where(RuleVersion.market_id == market_id)
                            .order_by(RuleVersion.version.desc()).limit(1))
     return {"id": market.id, "question": market.question, "status": market.status, "deadline": market.deadline,
+            "created_at":market.created_at, "resolved_at":market.resolved_at,
             "rules": rules.original_text if rules else None,
             "related": [dict(row) for row in session.execute(select(Market.id, Market.question)
                         .where(Market.event_id == market.event_id, Market.id != market_id)
@@ -70,3 +71,19 @@ def quotes(market_id: str, token_id: str, session: Session = Depends(get_session
         except (httpx.HTTPError, ValueError):
             pass
     return result
+
+
+@router.get("/{market_id}/timeline")
+def market_timeline(market_id:str,session:Session=Depends(get_session)):
+    from app.models import Clarification, MarketEvidence, Evidence, WalletActivity, Evaluation, Condition
+    clarification=session.execute(select(Clarification.text,Clarification.source_url,Clarification.published_at)
+                                  .where(Clarification.market_id==market_id).order_by(Clarification.published_at.desc()).limit(15))
+    evidence=session.execute(select(Evidence.payload,Evidence.url,MarketEvidence.role)
+                             .join(MarketEvidence).where(MarketEvidence.market_id==market_id).order_by(Evidence.observed_at.desc()).limit(15))
+    conditions=session.execute(select(Condition.description,Evaluation.state,Evaluation.evaluated_at).join(Evaluation)
+                               .join(RuleVersion,Condition.rule_version_id==RuleVersion.id).where(RuleVersion.market_id==market_id)
+                               .order_by(Evaluation.evaluated_at.desc()).limit(15))
+    activity=session.execute(select(WalletActivity.wallet_address,WalletActivity.kind,WalletActivity.side,WalletActivity.occurred_at)
+                             .where(WalletActivity.market_id==market_id).order_by(WalletActivity.occurred_at.desc()).limit(15))
+    return {"clarifications":clarification.mappings().all(),"evidence":evidence.mappings().all(),
+            "evaluations":conditions.mappings().all(),"wallet_activity":activity.mappings().all()}

@@ -9,6 +9,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.notifications import notify
+from app.signals import evidence_signal
 from app.database import get_session
 from app.models import Evidence, Market, MarketEvidence, Source
 
@@ -52,9 +54,12 @@ def save(session, entry, origin, source_url):
     for market_id, role in entry.markets.items():
         link = session.get(MarketEvidence, (market_id, row.id))
         if link is None:
+            notify(session, f"evidence:{market_id}:{row.id}", f"New evidence for market {market_id}: {entry.title} {url}")
             session.add(MarketEvidence(market_id=market_id, evidence_id=row.id, role=role))
         elif origin == "manual":
             link.role = role
+        if origin == "manual":
+            evidence_signal(session,market_id,row,role)
     return row.id
 
 
@@ -89,5 +94,6 @@ def classify(identifier: UUID, market_id: str, change: Classification, session: 
     if link is None:
         raise HTTPException(404, "Evidence association does not exist")
     link.role = change.role
+    evidence_signal(session,market_id,session.get(Evidence,identifier),change.role)
     session.commit()
     return {"role": link.role}

@@ -19,6 +19,9 @@ class MarketRecord(BaseModel):
     conditionId: Optional[str] = None
     active: bool
     closed: bool
+    createdAt: Optional[datetime] = None
+    closedTime: Optional[datetime] = None
+    umaResolutionStatus: Optional[str] = None
     startDate: Optional[datetime] = None
     endDate: Optional[datetime] = None
     volume: Optional[Decimal] = None
@@ -27,6 +30,16 @@ class MarketRecord(BaseModel):
     outcomes: list[str]
     clobTokenIds: list[str] = Field(default_factory=list)
     outcomePrices: list[Decimal] = Field(default_factory=list)
+
+    @field_validator("closedTime", mode="before")
+    @classmethod
+    def normalize_close_time(cls,value):
+        if isinstance(value,str):
+            if not value.strip():
+                return None
+            if value.endswith("+00"):
+                return value+":00"
+        return value
 
     @field_validator("outcomes", "clobTokenIds", "outcomePrices", mode="before")
     @classmethod

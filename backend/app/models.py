@@ -26,6 +26,7 @@ class Market(Base):
     event_id = Column(ForeignKey("events.id"), nullable=False, index=True)
     question = Column(Text, nullable=False)
     condition_id = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=True)
     opens_at = Column(DateTime(timezone=True), nullable=True)
     deadline = Column(DateTime(timezone=True), nullable=True)
     status = Column(Text, nullable=False)
@@ -213,6 +214,8 @@ class Opportunity(Base):
     status = Column(Text, nullable=False)
     market_price = Column(Numeric(38, 18), nullable=True)
     confidence = Column(Numeric(38, 18), nullable=True)
+    signal_key = Column(Text, unique=True)
+    details = Column(JSONB, nullable=True)
     reasoning = Column(Text, nullable=False)
     detected_at = Column(DateTime(timezone=True), nullable=False)
 
@@ -229,6 +232,7 @@ class Alert(Base):
     __table_args__ = (UniqueConstraint("dedupe_key"),)
 
     id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    message = Column(Text, nullable=True)
     opportunity_id = Column(ForeignKey("opportunities.id"), nullable=True, index=True)
     clarification_id = Column(ForeignKey("clarifications.id"), nullable=True, index=True)
     wallet_activity_id = Column(ForeignKey("wallet_activity.id"), nullable=True, index=True)
@@ -253,3 +257,11 @@ class MarketEvidence(Base):
     market_id = Column(ForeignKey("markets.id"), primary_key=True)
     evidence_id = Column(ForeignKey("evidence.id"), primary_key=True, index=True)
     role = Column(Text, nullable=False)
+
+
+class MonitorState(Base):
+    __tablename__ = "monitor_state"
+
+    key = Column(Text, primary_key=True)
+    data = Column(JSONB, nullable=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False)

@@ -19,6 +19,6 @@ export default async function Evidence({searchParams}:{searchParams:Promise<{mar
     <select aria-label="Evidence role" name="role" defaultValue={role}><option value="">All evidence</option><option>supporting</option><option>contradictory</option><option>unreviewed</option></select><button>Filter</button></form>
     <Card>{entries===undefined?<p>Evidence timeline unavailable.</p>:!entries.length?<p>No evidence recorded for this selection.</p>:entries.map(e=><article className="py-3 border-b border-white/10" key={e.market_id+":"+e.id}><small>{e.kind} · {e.role}</small>
       <h2><a href={e.url}>{e.payload.title}</a></h2><p className="whitespace-pre-wrap">{e.payload.excerpt}</p><Link href={"/markets/"+e.market_id}>{e.question}</Link>
-      <p><small>Published {e.published_at||"unknown"} · Detected {e.observed_at}</small></p><Review id={e.id} market={e.market_id} role={e.role}/></article>)}
+      <p><small>Published {e.published_at||"unknown"} · Detected {e.observed_at} · Evidence ID {e.id}</small></p><Review id={e.id} market={e.market_id} role={e.role}/></article>)}
     {entries?.length===50&&<Link href={{pathname:"/evidence",query:{market,role,offset:start+50}}}>Next page →</Link>}</Card></>;
 }

@@ -12,5 +12,5 @@ export default async function Rules({searchParams}:{searchParams:Promise<{market
   }
   return <><header><h1>Rule Analyzer</h1></header><Card><form><label>Market ID <input name="market" pattern="[0-9]+" required defaultValue={market} className="border rounded p-1"/></label> <button className="border rounded p-1">Load rules</button></form>
     {error && <p>{error}</p>}{data && <><h2>Original rules · version {data.version}</h2><p className="whitespace-pre-wrap">{data.original}</p>
-    <Editor key={market} id={market!} initial={JSON.stringify(data.expression || {criteria:[],mode:"all",review_notes:[]},null,2)}/></>}</Card></>;
+    <Editor version={data.version} key={market} id={market!} initial={JSON.stringify(data.expression || {criteria:[],mode:"all",review_notes:[]},null,2)}/></>}</Card></>;
 }

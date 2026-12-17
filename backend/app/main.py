@@ -7,7 +7,11 @@ from typing import Literal
 
 from fastapi import FastAPI, Request
 from app.markets import router as markets_router
+from app.signals import router as signals_router
+from app.notifications import router as notifications_router
 from app.rules import router as rules_router
+from app.limits import limit_external_requests
+from app.assistant_notes import router as notes_router
 from app.evidence import router as evidence_router
 from app.wallets import router as wallets_router
 from app.wallet_watch import router as watch_router
@@ -20,8 +24,12 @@ logger.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
 logger.addHandler(logging.StreamHandler())
 logger.propagate = False
 app = FastAPI(title="Polymarket Edge Scanner")
+app.middleware("http")(limit_external_requests)
 app.include_router(markets_router)
 app.include_router(rules_router)
+app.include_router(notes_router)
+app.include_router(signals_router)
+app.include_router(notifications_router)
 app.include_router(evidence_router)
 app.include_router(wallets_router)
 app.include_router(watch_router)

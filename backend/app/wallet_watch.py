@@ -9,6 +9,8 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.signals import signal
+from app.models import Market
 from app.database import engine, get_session
 from app.models import Alert, Wallet, WalletActivity
 from app.polymarket import DATA, fetch
@@ -77,8 +79,15 @@ def poll_wallet(client, address):
                                                     occurred_at=when, tx_hash=row.transaction_hash)
                 inserted = session.scalar(stmt.on_conflict_do_nothing().returning(WalletActivity.id))
                 if inserted:
+                    condition_id = raw.get("condition_id")
+                    market = session.scalar(select(Market).where(Market.condition_id == condition_id)) if condition_id else None
+                    if market:
+                        session.get(WalletActivity,key).market_id = market.id
+                        signal(session, market.id, key, "Watched wallet activity",
+                               f"Watched wallet {address} recorded {row.side or row.type}.",
+                               risk="Wallet activity can reflect hedging or inventory management.")
                     now = datetime.now(timezone.utc)
-                    session.add(Alert(wallet_activity_id=key, channel="in_app", created_at=now, sent_at=now,
+                    session.add(Alert(message=f"Watched wallet {address}: {row.side or row.type} {row.size or 0} · {row.title or row.transaction_hash}", wallet_activity_id=key, channel="in_app", created_at=now, sent_at=now,
                                       dedupe_key="wallet:"+key, status="delivered"))
                 else:
                     reached_start = True
@@ -100,3 +109,7 @@ def poll():
                 poll_wallet(client, address)
             except (httpx.HTTPError, KeyError, ValueError):
                 logger.warning("Could not refresh watched wallet %s", address)
+                from app.notifications import notify
+                with Session(engine()) as db, db.begin():
+                    stamp=datetime.now(timezone.utc)
+                    notify(db,f"failure:wallet:{address}:{stamp:%Y-%m-%d-%H}",f"Could not refresh watched wallet {address}.")

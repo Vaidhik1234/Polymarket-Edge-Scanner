@@ -7,6 +7,7 @@ import httpx
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.signals import price_snapshot
 from app.database import engine
 from app.models import Event, Market, MarketSnapshot, Outcome, RuleVersion, ScanCheckpoint
 from app.polymarket import active_events
@@ -19,7 +20,8 @@ def store_event(session, event, now):
         status = "closed" if item.closed else "active" if item.active else "inactive"
         session.merge(Market(id=item.id, event_id=event.id, question=item.question,
                              condition_id=item.conditionId or None, opens_at=item.startDate,
-                             deadline=item.endDate, status=status))
+                             deadline=item.endDate, status=status, created_at=item.createdAt,
+                             resolved_at=item.closedTime if (item.umaResolutionStatus or "").lower()=="resolved" else None))
         session.flush()
         if item.clobTokenIds and len(item.outcomes) != len(item.clobTokenIds):
             raise ValueError(f"Outcome labels and tokens differ for market {item.id}")
@@ -37,6 +39,12 @@ def store_event(session, event, now):
             if latest is None or latest.content_hash != digest:
                 session.add(RuleVersion(market_id=item.id, version=latest.version + 1 if latest else 1,
                                         original_text=item.description, effective_at=now, content_hash=digest))
+        if len(item.outcomePrices) == len(item.clobTokenIds):
+            session.flush()
+            for token, price in zip(item.clobTokenIds, item.outcomePrices):
+                if 0 <= price <= 1:
+                    price_snapshot(session,item.id,token,price,now)
+
 
 
 def main():

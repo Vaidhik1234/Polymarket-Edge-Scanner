@@ -1,3 +1,4 @@
+import { MarketTimeline } from "@/components/market-timeline";
 import { Quotes } from "@/components/quotes";
 import { Watchlist } from "@/components/watchlist";
 import Link from "next/link";
@@ -17,5 +18,7 @@ export default async function Detail({params}:{params:Promise<{id:string}>}) {
     <div className="desk"><Card><Quotes id={id} outcomes={market.outcomes}/><Watchlist market={{id,question:market.question}}/></Card>
     <Card><h2>Related markets</h2>{market.related?.length?market.related.map((row:{id:string;question:string})=><p className="related" key={row.id}><Link href={"/markets/"+row.id}>{row.question}</Link></p>):<p>No related markets collected.</p>}</Card></div>
     <Card className="mt-4"><h2>Resolution rules</h2><p className="rule-copy">{market.rules||"No rules collected."}</p><div className="detail-links"><Link href={"/rules?market="+id}>Open Rule Analyzer →</Link><Link href={"/clarifications?market="+id}>Clarification timeline →</Link><Link href={"/evidence?market="+id}>Evidence timeline →</Link></div></Card>
+    <p className="mt-4"><small>Created {market.created_at||"unknown"} · Resolution timestamp {market.resolved_at||"unavailable"}</small></p>
+    <MarketTimeline id={id}/>
   </>;
 }

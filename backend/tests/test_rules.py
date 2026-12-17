@@ -99,3 +99,13 @@ def test_extraction_cache_and_grounding(monkeypatch):
     assert client.post(path).status_code == 200
     assert post.call_count == 2
     assert client.get("/rules/"+market_id).json()["original"] == "a b c"
+
+
+def test_nested_and_or_share_the_same_window():
+    case=scenario("all",window_days=3)
+    case["expression"]["group"]={"mode":"all","members":["a",{"mode":"any","members":["b","c"]}]}
+    case["findings"]=[{"key":"a","status":"Met","event_at":"2026-01-01T00:00:00Z"},
+                      {"key":"b","status":"Met","event_at":"2026-01-07T00:00:00Z"},{"key":"c","status":"Not met"}]
+    assert run(case)=="Not met"
+    case["findings"][1]["event_at"]="2026-01-04T00:00:00Z"
+    assert run(case)=="Met"

@@ -92,3 +92,58 @@ def poll():
                 validators[cache_key] = headers
             except Exception:
                 logger.exception("Evidence feed check failed")
+                from app.notifications import notify, now
+                with Session(engine()) as db, db.begin():
+                    stamp=now()
+                    notify(db,f"failure:rss:{stamp:%Y-%m-%d-%H}","An evidence feed failed. Check worker logs and feed configuration.")
+
+
+def poll_pages():
+    """Monitor exact resolution pages selected by the deployment owner."""
+    from html.parser import HTMLParser
+
+    class VisibleText(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.skip = False
+            self.parts = []
+        def handle_starttag(self, tag, attrs):
+            if tag in ("script","style"):
+                self.skip = True
+        def handle_endtag(self, tag):
+            if tag in ("script","style"):
+                self.skip = False
+        def handle_data(self, data):
+            if not self.skip and data.strip():
+                self.parts.append(data.strip())
+
+    with httpx.Client(timeout=12) as client:
+        for config in json.loads(os.getenv("RESOLUTION_PAGES_JSON") or "[]"):
+            watch = Feed.model_validate(config)
+            cache_key = "page:"+watch.model_dump_json()
+            with client.stream("GET",str(watch.url),headers=validators.get(cache_key,{})) as response:
+                if response.status_code==304:
+                    continue
+                response.raise_for_status()
+                raw=bytearray()
+                for chunk in response.iter_bytes(chunk_size=65536):
+                    raw.extend(chunk)
+                    if len(raw)>2_000_000:
+                        raise ValueError("Resolution page exceeds size limit")
+                parser=VisibleText()
+                parser.feed(raw.decode(response.encoding or "utf-8",errors="replace"))
+            body=" ".join(parser.parts)
+            for market_id, terms in watch.keywords_by_market.items():
+                excerpts=[]
+                for term in terms:
+                    if term.strip():
+                        match=re.search(re.escape(term.strip()),body,re.I)
+                        if match:
+                            excerpts.append(body[max(0,match.start()-250):match.end()+350])
+                if excerpts:
+                    entry=Submission(url=watch.url,title=config.get("title") or watch.url.host,
+                                     excerpt=" … ".join(excerpts)[:8000],markets={market_id:"unreviewed"})
+                    with Session(engine()) as db, db.begin():
+                        save(db,entry,"resolution page",str(watch.url))
+            validators[cache_key]={k:response.headers[v] for k,v in
+                                   (("If-None-Match","etag"),("If-Modified-Since","last-modified")) if v in response.headers}

@@ -8,6 +8,7 @@ from pydantic import AwareDatetime, BaseModel, Field, field_validator
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.signals import signal
 from app.database import get_session
 from app.models import Alert, Clarification, Market, RuleVersion, Source
 
@@ -61,8 +62,9 @@ def record(item: Submission, session: Session = Depends(get_session)):
                                       detected_at=now, source_url=url + "/" + message_id)
         session.add(clarification)
         session.flush()
-        session.add(Alert(clarification_id=clarification.id, channel="in_app", status="delivered",
+        session.add(Alert(message=f"Clarification for market {market_id}: {item.text[:3000]} {item.source_url}", clarification_id=clarification.id, channel="in_app", status="delivered",
                           created_at=now, sent_at=now, dedupe_key=f"clarification:{clarification.id}:in_app"))
+        signal(session, market_id, message_id, "Clarification", item.text[:500], sources=[item.source_url])
         created += 1
     session.commit()
     return {"created": created, "market_ids": ids}
@@ -86,3 +88,23 @@ def alerts(offset: int = Query(0, ge=0), session: Session = Depends(get_session)
              .where(Alert.channel == "in_app").order_by(Alert.created_at.desc(), Alert.id)
              .offset(offset).limit(50))
     return session.execute(query).mappings().all()
+
+
+@router.get("/{market_id}/price-context")
+def price_context(market_id: str, session: Session = Depends(get_session)):
+    from app.models import Outcome, QuoteSnapshot
+    changes=session.scalars(select(Clarification).where(Clarification.market_id==market_id)
+                            .order_by(Clarification.published_at.desc()).limit(15)).all()
+    outcomes=session.scalars(select(Outcome).where(Outcome.market_id==market_id)).all()
+    result=[]
+    for change in changes:
+        for outcome in outcomes:
+            base=select(QuoteSnapshot).where(QuoteSnapshot.token_id==outcome.token_id,QuoteSnapshot.last_price.is_not(None))
+            before=session.scalar(base.where(QuoteSnapshot.observed_at<change.published_at)
+                                  .order_by(QuoteSnapshot.observed_at.desc()).limit(1))
+            after=session.scalar(base.where(QuoteSnapshot.observed_at>=change.published_at)
+                                 .order_by(QuoteSnapshot.observed_at).limit(1))
+            result.append({"message_id":change.message_id,"outcome":outcome.label,
+                           "before":None if not before else {"price":str(before.last_price),"at":before.observed_at},
+                           "after":None if not after else {"price":str(after.last_price),"at":after.observed_at}})
+    return result

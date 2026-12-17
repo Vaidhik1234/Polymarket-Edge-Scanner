@@ -1,5 +1,15 @@
 # Project status
 
+## Integrated local release
+
+All ten navigation destinations have dedicated working pages. The local Docker Compose release includes PostgreSQL, the FastAPI application, the scheduled worker and the Next.js dashboard. The numbered notes below are the development history.
+
+Research candidates are generated for reviewed evidence, recorded rule findings, price movements, upcoming deadlines, related-market comparisons, watched wallet activity and clarifications. Each exposes its recorded rationale, source context, risks and an on-demand executable book check. Linked evidence findings and optional mapped official threshold observations feed versioned evaluations. Historical price observations provide clarification context where sampling coverage exists. Nested condition groups and common time windows run in deterministic code.
+
+Optional authorized Discord polling, X recent search with persistent request reservations, Telegram delivery, rule extraction and evidence interpretation use deployment credentials. Local credential-free tests verify their contracts and failure paths. The current deployment has no configured X, Discord, Telegram or LLM credentials. Browser watchlists and local deployment scope are intentional. Feed matching and live quote coverage depend on configured sources and upstream availability. The platform does not estimate calibrated probabilities. Historical wallet profit estimates depend on the upstream cost basis.
+
+A clean PostgreSQL installation passed upgrade to head, downgrade to base, upgrade to head, schema drift validation, and 34 backend tests. The migration head is c1162d51ea0c. Frontend lint and type checks passed. GitHub Actions is configured to repeat backend and frontend checks on push and pull request.
+
 Phase 0 is complete. Local main and GitHub main were verified at initial commit 9f6607d. The origin remote points to Vaidhik1234/Polymarket-Edge-Scanner. The owner accepts public visibility for Phase 0 and will manage future visibility changes.
 
 Phase 1 implementation is complete locally. The dashboard includes ten navigation destinations, an API connectivity indicator, and empty states. FastAPI provides structured request logging and a health endpoint. Docker Compose runs both services.

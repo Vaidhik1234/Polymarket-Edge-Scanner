@@ -7,6 +7,9 @@ from typing import Literal
 
 from fastapi import FastAPI, Request
 from app.markets import router as markets_router
+from app.rules import router as rules_router
+from app.overview import router as overview_router
+from app.clarifications import router as clarifications_router
 from pydantic import BaseModel
 
 logger = logging.getLogger("edge.requests")
@@ -15,6 +18,9 @@ logger.addHandler(logging.StreamHandler())
 logger.propagate = False
 app = FastAPI(title="Polymarket Edge Scanner")
 app.include_router(markets_router)
+app.include_router(rules_router)
+app.include_router(overview_router)
+app.include_router(clarifications_router)
 
 
 @app.middleware("http")

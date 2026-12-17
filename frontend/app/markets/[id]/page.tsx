@@ -11,5 +11,11 @@ export default async function Detail({params}:{params:Promise<{id:string}>}) {
   if (!res?.ok) return <Card>Market details are unavailable. Reload to retry.</Card>;
   const market = await res.json();
   const usd = (amount:string|null) => amount === null ? "Unavailable" : new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(amount));
-  return <><header><h1>{market.question}</h1></header><Card><p>Status · {market.status}</p><p>Volume · {usd(market.volume)}</p><p>Liquidity · {usd(market.liquidity)}</p><p>Deadline · {market.deadline || "Unavailable"}</p><p>Outcomes · {market.outcomes.map((o:{label:string})=>o.label).join(", ") || "Unavailable"}</p><Watchlist market={{id,question:market.question}}/><Quotes id={id} outcomes={market.outcomes}/><h2>Resolution rules</h2><p className="whitespace-pre-wrap">{market.rules || "No rules collected."}</p><h2>Related markets</h2>{market.related?.length ? market.related.map((row:{id:string;question:string})=><p key={row.id}><Link href={"/markets/"+row.id}>{row.question}</Link></p>):<p>No related markets collected.</p>}</Card></>;
+  return <>
+    <header><div><div className="eyebrow">Market detail · {market.status}</div><h1>{market.question}</h1></div></header>
+    <dl className="metrics detail-metrics">{[["Volume",usd(market.volume)],["Liquidity",usd(market.liquidity)],["Deadline · UTC",market.deadline?new Date(market.deadline).toISOString().slice(0,10):"Unavailable"]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <div className="desk"><Card><Quotes id={id} outcomes={market.outcomes}/><Watchlist market={{id,question:market.question}}/></Card>
+    <Card><h2>Related markets</h2>{market.related?.length?market.related.map((row:{id:string;question:string})=><p className="related" key={row.id}><Link href={"/markets/"+row.id}>{row.question}</Link></p>):<p>No related markets collected.</p>}</Card></div>
+    <Card className="mt-4"><h2>Resolution rules</h2><p className="rule-copy">{market.rules||"No rules collected."}</p><div className="detail-links"><Link href={"/rules?market="+id}>Open Rule Analyzer →</Link><Link href={"/clarifications?market="+id}>Clarification timeline →</Link></div></Card>
+  </>;
 }

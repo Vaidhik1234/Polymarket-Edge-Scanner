@@ -21,3 +21,11 @@ The deployed API reached revision 69267bb385d0 with no drift. The ten dashboard 
 The Gamma event, CLOB order-book, and Data API v2 history clients passed a live read-only check for event 16183 and market 3886788, returning a two-sided quote and 1,892 historical observations. Three connector tests passed. APScheduler imports one bounded event page per interval. The first scheduled page populated 50 markets from 10 events. The search, filters, detail API, browser-local watchlists, and outcome quote/history view are implemented. Ten backend tests passed against disposable PostgreSQL. Type checking, lint, and the production frontend build passed. Market coverage depends on the pages scanned. Quote history and order books are fetched on demand.
 
 Scheduled imports now persist their next page offset in the same transaction as the market data. The worker resumed at offset 10 after a live restart and advanced to 20. Manual imports preserve the scheduled checkpoint. Revision ca128ef331ae passed upgrade, downgrade, re-upgrade, and drift checks. All 11 backend tests passed.
+
+## Research dashboard and Phase 4–5 progress
+
+The overview shows stored market coverage, ranked lifetime volume, upcoming UTC deadlines and the latest completed scan. Market browsing uses a sortable, filterable table. Market detail groups liquidity, pricing, rules and clarification links. Chrome rendered six real volume leaders at 1440px and 390px without horizontal page overflow. All ten navigation destinations returned HTTP 200.
+
+Rule Analyzer supports schema-validated provider drafts cached per rule version and manual scenario evaluation. Ambiguous clauses require review. The provider path was tested with a simulated response. Live provider verification is pending. The manual clarification fallback records message permalinks, publication and detection times, affected markets and deduplicated in-app alerts. Authorized Discord polling and Telegram delivery are pending.
+
+The deployed migration cdd10e038f24 allows missing upstream condition IDs. A previously failing import completed at offset 50. The complete backend suite passed 18 tests. Frontend lint, type checking and the production build passed. Wallet intelligence, external evidence monitoring, X integration and opportunity detection remain pending.

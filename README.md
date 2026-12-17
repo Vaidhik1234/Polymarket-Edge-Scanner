@@ -55,3 +55,9 @@ RUN_SCHEMA_TESTS=1 .venv/bin/python -m pytest -q
 The scanner imports a page of active events every five minutes. Configure SCAN_INTERVAL_SECONDS and SCAN_BATCH_SIZE in .env. A manual import can run with `docker compose exec api python -m app.sync --offset 0 --limit 10`. Markets can be searched by question, filtered by status, and sorted by deadline or question. Each market detail fetches the selected outcome's order book and seven-day price history. Watchlists are stored in the current browser.
 
 Market records and order books use the official [events](https://docs.polymarket.com/api-reference/events/list-events) and [order book](https://docs.polymarket.com/api-reference/market-data/get-order-book) endpoints. Historical prices use the [Data API v2 price-history endpoint](https://docs.polymarket.com/api-reference/markets/get-a-tokens-price-history).
+
+## Research workspace
+
+Overview ranks collected active markets by their latest recorded lifetime volume and lists the earliest upcoming UTC deadlines. Open a market to review its rules, order book, and seven-day history.
+
+Rule Analyzer accepts manual scenario findings. To enable optional extraction, set LLM_BASE_URL to a trusted chat-completions API base, LLM_MODEL to its model name, and LLM_API_KEY if required. Extraction sends the selected original rules to that provider on request and caches the validated draft per rule version. Review uncertain clauses manually. Manual Discord clarification entry accepts message permalinks, publication timestamps, and collected market IDs. Each new market-message link creates an in-app alert.

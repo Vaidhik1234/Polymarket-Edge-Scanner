@@ -10,6 +10,6 @@ export function Nav() {
   return <nav aria-label="Workspace">{[["", "Overview"], ...sections].map(([slug, label], index) => {
     const Icon = icons[index] ?? FolderSearch;
     const href = "/" + slug;
-    return <Link key={href} href={href} aria-current={path === href ? "page" : undefined}><Icon size={17} />{label}</Link>;
+    return <Link key={href} href={href} aria-current={path === href || (slug && path.startsWith(href + "/")) ? "page" : undefined}><Icon size={17} />{label}</Link>;
   })}</nav>;
 }

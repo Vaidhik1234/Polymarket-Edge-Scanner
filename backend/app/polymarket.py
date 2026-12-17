@@ -16,7 +16,7 @@ DATA = "https://data-api.polymarket.com"
 class MarketRecord(BaseModel):
     id: str
     question: str
-    conditionId: str
+    conditionId: Optional[str] = None
     active: bool
     closed: bool
     startDate: Optional[datetime] = None

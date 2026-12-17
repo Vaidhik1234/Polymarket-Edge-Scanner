@@ -42,7 +42,7 @@ class SchemaTests(unittest.TestCase):
         for version in (1, 2):
             self.session.add(RuleVersion(market_id="m", version=version, original_text=str(version),
                                          effective_at=self.now, content_hash=str(version)))
-        versions = self.session.scalars(select(RuleVersion.original_text).order_by(RuleVersion.version))
+        versions = self.session.scalars(select(RuleVersion.original_text).where(RuleVersion.market_id == "m").order_by(RuleVersion.version))
         self.assertEqual(list(versions), ["1", "2"])
 
     def test_repeated_event_import_preserves_rules_and_snapshots(self):
@@ -64,3 +64,8 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(list(rules), ["First rules", "Updated rules"])
         snapshots = self.session.scalars(select(MarketSnapshot).where(MarketSnapshot.market_id == "m2"))
         self.assertEqual(len(list(snapshots)), 1)
+
+    def test_multiple_markets_without_condition_ids(self):
+        for key in ("absent-1", "absent-2"):
+            self.session.add(Market(id=key, event_id="e", question=key, status="inactive", condition_id=None))
+        self.session.flush()

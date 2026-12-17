@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 export const dynamic = "force-dynamic";
-type Market = { id: string; question: string; event: string; status: string };
+type Market = { id: string; question: string; event: string; status: string; deadline: string | null };
 export default async function Markets({searchParams}: {searchParams: Promise<Record<string,string | string[] | undefined>>}) {
   const raw = await searchParams;
   const params = new URLSearchParams();
@@ -20,5 +20,5 @@ export default async function Markets({searchParams}: {searchParams: Promise<Rec
     <input className="border rounded px-3" aria-label="Search questions" name="q" defaultValue={params.get("q") || ""} placeholder="Search questions"/>
     <select aria-label="Market status" name="status" defaultValue={params.get("status") || ""}><option value="">All statuses</option><option>active</option><option>closed</option><option>inactive</option></select>
     <select aria-label="Sort by" name="sort" defaultValue={params.get("sort") || "question"}><option value="question">Question A–Z</option><option value="deadline">Earliest deadline</option></select><button className="border rounded px-3 py-1">Apply</button>
-    </form><Card>{!result ? <p>Market data is unavailable. Reload to retry.</p> : result.items.length === 0 ? <p>No collected markets match these filters.</p> : result.items.map(m=><article className="border-b border-white/10 py-3" key={m.id}><Link href={"/markets/"+m.id}>{m.question}</Link><p>{m.event} · {m.status}</p></article>)}{result?.has_more && <Link href={"/markets?"+next}>Next page</Link>}</Card></>;
+    </form><Card>{!result ? <p>Market data is unavailable. Reload to retry.</p> : result.items.length === 0 ? <p>No collected markets match these filters.</p> : <div className="table-scroll"><table className="market-table"><thead><tr><th>Market / event</th><th>Status</th><th>Deadline · UTC</th></tr></thead><tbody>{result.items.map(m=><tr key={m.id}><td><Link href={"/markets/"+m.id}>{m.question}</Link><small>{m.event}</small></td><td>{m.status}</td><td>{m.deadline?new Date(m.deadline).toISOString().slice(0,10):"—"}</td></tr>)}</tbody></table></div>}{result?.has_more && <Link href={"/markets?"+next}>Next page</Link>}</Card></>;
 }

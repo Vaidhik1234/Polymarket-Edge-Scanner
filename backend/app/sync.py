@@ -18,7 +18,7 @@ def store_event(session, event, now):
     for item in event.markets:
         status = "closed" if item.closed else "active" if item.active else "inactive"
         session.merge(Market(id=item.id, event_id=event.id, question=item.question,
-                             condition_id=item.conditionId, opens_at=item.startDate,
+                             condition_id=item.conditionId or None, opens_at=item.startDate,
                              deadline=item.endDate, status=status))
         session.flush()
         if item.clobTokenIds and len(item.outcomes) != len(item.clobTokenIds):

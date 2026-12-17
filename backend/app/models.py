@@ -25,7 +25,7 @@ class Market(Base):
     id = Column(Text, primary_key=True)
     event_id = Column(ForeignKey("events.id"), nullable=False, index=True)
     question = Column(Text, nullable=False)
-    condition_id = Column(Text, nullable=False)
+    condition_id = Column(Text, nullable=True)
     opens_at = Column(DateTime(timezone=True), nullable=True)
     deadline = Column(DateTime(timezone=True), nullable=True)
     status = Column(Text, nullable=False)

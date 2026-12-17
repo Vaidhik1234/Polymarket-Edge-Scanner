@@ -1,7 +1,22 @@
 import Link from "next/link";
-import { ArrowUpRight, Radar } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Health } from "@/components/health";
-export default function Overview() {
-  return <><header><h1>Overview</h1><Health/></header><Card className="hero"><Radar size={64} strokeWidth={1}/><h2>Market monitor</h2><p>Browse collected markets, read their resolution rules, and inspect outcome prices.</p><Link href="/markets">View markets <ArrowUpRight size={16}/></Link></Card><div className="grid gap-4 sm:grid-cols-2 mt-4">{[["Evidence", "/evidence", "Review sources behind market assessments."], ["Clarifications", "/clarifications", "Track updates to market resolution rules."]].map(([title, href, detail]) => <Card key={href}><Link href={href}>{title}<ArrowUpRight size={16}/></Link><p>{detail}</p></Card>)}</div></>;
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+export const dynamic = "force-dynamic";
+type Row = {id:string; question:string; event:string; volume_usd:number; deadline:string};
+type Summary = {markets:number; events:number; active:number; last_scan:string|null; volume:Row[]; deadlines:Row[]};
+const dollars = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:1});
+const date = new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
+export default async function Overview() {
+  let data: Summary | undefined;
+  try {
+    const response=await fetch((process.env.API_BASE_URL||"http://127.0.0.1:8000")+"/overview",{cache:"no-store",signal:AbortSignal.timeout(8000)});
+    if(response.ok)data=await response.json();
+  }catch{/* Render the service state below. */}
+  return <><header><div><div className="eyebrow">Research workspace</div><h1>Market overview</h1></div><Link className="action" href="/markets">Browse markets <ArrowRight size={15}/></Link></header>
+    {!data && <p role="status">Scanner data is unavailable. Reload to retry.</p>}
+    <dl className="metrics">{[["Collected markets",data?.markets],["Active markets",data?.active],["Tracked events",data?.events]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value?.toLocaleString()??"—"}</dd></div>)}</dl>
+    <div className="desk"><section className="panel"><h2>Volume leaders</h2><p className="caption">Lifetime volume · active markets</p>
+    {data?.volume.map(r=><Link className="market-row" href={"/markets/"+r.id} key={r.id}><span><small>{r.event}</small><strong>{r.question}</strong></span><span className="amount">{dollars.format(r.volume_usd)}<i style={{width:Math.max(1,100*r.volume_usd/(data.volume[0].volume_usd||1))+"%"}}/></span></Link>)}
+    {data && !data.volume.length && <p>No active markets with volume collected.</p>}</section>
+    <section className="panel"><h2>Upcoming deadlines</h2><p className="caption">Earliest first · UTC</p>{data?.deadlines.map(r=><Link className="deadline" href={"/markets/"+r.id} key={r.id}><time>{date.format(new Date(r.deadline))}</time><strong>{r.question}</strong></Link>)}{data && !data.deadlines.length && <p>No upcoming deadlines collected.</p>}</section></div>
+    <footer><span>Last completed scan · {data?.last_scan?new Date(data.last_scan).toISOString().replace("T"," ").slice(0,19)+" UTC":"Unavailable"}</span><Link href="/clarifications">Clarifications <ArrowUpRight size={14}/></Link></footer></>;
 }

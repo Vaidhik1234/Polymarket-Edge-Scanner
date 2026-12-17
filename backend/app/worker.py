@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from apscheduler.schedulers.blocking import BlockingScheduler
 
 from app.sync import sync_page
+from app.wallet_watch import poll as poll_wallets
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +23,7 @@ def main():
     scheduler = BlockingScheduler(timezone="UTC")
     scheduler.add_job(scan, "interval", seconds=interval, next_run_time=datetime.now(timezone.utc),
                       coalesce=True, max_instances=1)
+    scheduler.add_job(poll_wallets, "interval", seconds=interval, coalesce=True, max_instances=1)
     scheduler.start()
 
 

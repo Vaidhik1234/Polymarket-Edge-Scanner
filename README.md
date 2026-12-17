@@ -61,3 +61,9 @@ Market records and order books use the official [events](https://docs.polymarket
 Overview ranks collected active markets by their latest recorded lifetime volume and lists the earliest upcoming UTC deadlines. Open a market to review its rules, order book, and seven-day history.
 
 Rule Analyzer accepts manual scenario findings. To enable optional extraction, set LLM_BASE_URL to a trusted chat-completions API base, LLM_MODEL to its model name, and LLM_API_KEY if required. Extraction sends the selected original rules to that provider on request and caches the validated draft per rule version. Review uncertain clauses manually. Manual Discord clarification entry accepts message permalinks, publication timestamps, and collected market IDs. Each new market-message link creates an in-app alert.
+
+## Wallet Tracker
+
+Look up a public wallet address or an exact profile name on the Wallet Tracker page. Open and closed position tables use Polymarket's reported costs, entry fees and estimated P&L. The transaction view shows buys, sells, splits, merges and redemptions as reported by the activity feed. Page totals cover only the displayed positions. Event P&L sums distinct outcome positions across both open and closed views of the selected event. The report marks partial coverage if a pagination budget is reached or conflicting versions of a position appear. Historical transfers with unknown basis can affect the provider's P&L estimates.
+
+Watch activity enables periodic checks from the enrollment time, using the scanner's configured interval. Detected activity appears on the Alerts page. Watch state is shared by this local deployment. The tracker uses public read-only data and requires no wallet connection.

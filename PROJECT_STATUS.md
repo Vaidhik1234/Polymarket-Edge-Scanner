@@ -29,3 +29,9 @@ The overview shows stored market coverage, ranked lifetime volume, upcoming UTC 
 Rule Analyzer supports schema-validated provider drafts cached per rule version and manual scenario evaluation. Ambiguous clauses require review. The provider path was tested with a simulated response. Live provider verification is pending. The manual clarification fallback records message permalinks, publication and detection times, affected markets and deduplicated in-app alerts. Authorized Discord polling and Telegram delivery are pending.
 
 The deployed migration cdd10e038f24 allows missing upstream condition IDs. A previously failing import completed at offset 50. The complete backend suite passed 18 tests. Frontend lint, type checking and the production build passed. Wallet intelligence, external evidence monitoring, X integration and opportunity detection remain pending.
+
+## Phase 6 — public wallet intelligence
+
+Wallet Tracker now resolves exact public profile handles and addresses, displays paginated open positions, closed positions and transaction activity, and reports per-position entry price, reported entry fees, cost, return, and estimated P&L. The event report aggregates distinct outcome positions across open and closed views with decimal arithmetic and explicitly indicates partial coverage. Wallet watch enrollment is optional. Periodic polling writes deduplicated in-app activity alerts after enrollment.
+
+A live check resolved C03B and retrieved the AI bubble burst event (85299). At verification time the upstream API reported two closed positions and zero open positions for that event. The combined realized P&L estimate was $13,849.8809. Estimates use the provider's cost basis. A separate wallet exercised two pages each of open positions, closed positions and account activity. The backend suite passed 23 tests against disposable PostgreSQL. Independent on-chain cost-basis reconciliation and external notification delivery are pending.

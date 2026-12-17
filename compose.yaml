@@ -44,6 +44,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       SCAN_INTERVAL_SECONDS: ${SCAN_INTERVAL_SECONDS:-300}
       SCAN_BATCH_SIZE: ${SCAN_BATCH_SIZE:-10}
+      EVIDENCE_FEEDS_JSON: ${EVIDENCE_FEEDS_JSON:-[]}
     depends_on:
       api:
         condition: service_healthy

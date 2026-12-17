@@ -67,3 +67,9 @@ Rule Analyzer accepts manual scenario findings. To enable optional extraction, s
 Look up a public wallet address or an exact profile name on the Wallet Tracker page. Open and closed position tables use Polymarket's reported costs, entry fees and estimated P&L. The transaction view shows buys, sells, splits, merges and redemptions as reported by the activity feed. Page totals cover only the displayed positions. Event P&L sums distinct outcome positions across both open and closed views of the selected event. The report marks partial coverage if a pagination budget is reached or conflicting versions of a position appear. Historical transfers with unknown basis can affect the provider's P&L estimates.
 
 Watch activity enables periodic checks from the enrollment time, using the scanner's configured interval. Detected activity appears on the Alerts page. Watch state is shared by this local deployment. The tracker uses public read-only data and requires no wallet connection.
+
+## External evidence
+
+Open Evidence to record a source URL and relevant excerpt against one or more collected market IDs. Each market association has its own review status. Edited excerpts create separate historical records. Publication time may be unknown. The tracker always records detection time.
+
+For automated monitoring, set EVIDENCE_FEEDS_JSON in .env to a JSON array of RSS or Atom feeds. Each entry takes a url and keywords_by_market, for example `[{"url":"https://example.org/news.xml","keywords_by_market":{"123":["company name","ticker"]}}]`. Replace the example URL and market ID with an actual feed and collected market. The worker polls at SCAN_INTERVAL_SECONDS, uses feed validators when available and stores keyword matches as unreviewed evidence. Review classifications on the Evidence page. Manual source links are stored as citations. Only feeds explicitly configured by the operator are fetched.

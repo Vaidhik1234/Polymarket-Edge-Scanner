@@ -245,3 +245,11 @@ class ScanCheckpoint(Base):
     name = Column(Text, primary_key=True)
     next_offset = Column(Integer, nullable=False)
     updated_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class MarketEvidence(Base):
+    __tablename__ = "market_evidence"
+
+    market_id = Column(ForeignKey("markets.id"), primary_key=True)
+    evidence_id = Column(ForeignKey("evidence.id"), primary_key=True, index=True)
+    role = Column(Text, nullable=False)
